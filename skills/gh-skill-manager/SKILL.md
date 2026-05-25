@@ -13,7 +13,7 @@ Use GitHub CLI `gh skill` to manage agent skills. Focus only on skill install/up
 - Preview unknown skills before install when practical.
 - Use exact skill paths when known; avoids slow repo traversal and wrong skill selection.
 - Choose agent and scope explicitly. Do not rely on defaults.
-- For shared Codex/OpenCode/Claude-visible user skills, use explicit `--dir $HOME/.agents/skills`; do not use `--agent universal --scope user`, because local testing showed it installs to `$HOME/.config/agents/skills` while Codex/OpenCode load `$HOME/.agents/skills`.
+- For shared Codex/OpenCode user skills, use explicit `--dir $HOME/.agents/skills`; do not use `--agent universal --scope user`, because local testing showed it installs to `$HOME/.config/agents/skills` while Codex/OpenCode load `$HOME/.agents/skills`. Claude Code does not directly load `$HOME/.agents/skills` in local testing; expose shared skills to Claude with symlinks under `$HOME/.claude/skills` when needed.
 - Run update checks with `--dry-run` before applying updates.
 - Treat root-level `SKILL.md` repos as incompatible with `gh skill` unless they also expose a `skills/<name>/SKILL.md` path.
 - Do not install the same skill into other agents unless user asks.
@@ -84,8 +84,18 @@ Common user skill dirs:
 Codex:      ~/.codex/skills
 Claude:     ~/.claude/skills
 OpenCode:   ~/.config/opencode/skills
-Shared:     ~/.agents/skills (use `--dir`; do not rely on `--agent universal --scope user`)
+Shared:     ~/.agents/skills (Codex/OpenCode; use `--dir`; do not rely on `--agent universal --scope user`)
 ```
+
+## Claude shared-skill bridge
+
+Claude Code user-scope skills live under `~/.claude/skills`. Local testing with Claude Code 2.1.91 showed it does not directly load `~/.agents/skills`, but it does load symlinked skill directories placed under `~/.claude/skills`. To keep one shared source without copying:
+
+```bash
+ln -s "$HOME/.agents/skills/<name>" "$HOME/.claude/skills/<name>"
+```
+
+Keep agent-specific skills out of the bridge. For example, Codex-only `caveman*`, `cavecrew`, and `codex-history` should not be linked into Claude or OpenCode.
 
 ## Scope choice
 
